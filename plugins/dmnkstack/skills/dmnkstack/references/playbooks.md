@@ -46,9 +46,16 @@
 ## Review
 
 1. Read the diff and scoped instructions.
-2. Report only actionable findings introduced by the change.
+2. Report only actionable findings introduced by the change, labeled must-fix, should-fix, or nit.
 3. Rank findings by impact and cite the exact location.
 4. Keep review read-only unless the user also asks for fixes.
+
+When the user asks to comment on or post a review of someone else's PR:
+
+- Post every must-fix and should-fix finding as an inline comment unless the user narrows the set. Start nits with `Nit: `.
+- Submit a `COMMENT` review by default. Use `REQUEST_CHANGES` only when the user asks for it, and `APPROVE` only on the user's word. When approving with nits left, post them as comments on the approval.
+- Never dismiss a review the user did not ask to dismiss.
+- After posting, subscribe to the PR's comments and new commits. On each event, recheck the earlier findings against the new head and report which are addressed, which remain, and any new problem. Recommend approval when all blocking findings are addressed; wait for the user to approve.
 
 ## Environment
 

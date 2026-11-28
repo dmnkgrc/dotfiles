@@ -3,7 +3,9 @@
 import argparse
 import json
 import re
+import shutil
 import statistics
+import subprocess
 import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -51,6 +53,16 @@ DIRECTIVES = [
     "commit",
     "push",
 ]
+
+
+# Amp threads mix typed prompts with harness events, child-thread briefs and
+# Space setup text. Only typed prompts describe how the user works.
+AMP_AUTOMATED = re.compile(
+    r"^(GitHub updates? for this thread|Event updates? for this thread|When you call send_thread_message"
+    r"|A background subagent|Portal page comment from|The user just created this Space|Request from @user_"
+    r"|From \S+ in the Space|Media:|User's local timezone|<)"
+)
+AMP_THREAD_ID = re.compile(r"T-[0-9a-f]{8}-")
 
 
 @dataclass(frozen=True)
@@ -165,7 +177,35 @@ def source_paths(home: Path) -> dict[str, list[Path]]:
     }
 
 
-def collect_prompts(home: Path, since_days: int | None) -> tuple[list[Prompt], list[str]]:
+def read_amp_threads(limit: int) -> Iterable[Prompt]:
+    listed = subprocess.run(
+        ["amp", "threads", "list", "--json", "--limit", str(limit)], capture_output=True, text=True, timeout=120
+    )
+    if listed.returncode != 0:
+        return
+    for thread in json.loads(listed.stdout or "[]"):
+        exported = subprocess.run(
+            ["amp", "threads", "export", thread["id"]], capture_output=True, text=True, timeout=120
+        )
+        if exported.returncode != 0:
+            continue
+        try:
+            data = json.loads(exported.stdout)
+        except json.JSONDecodeError:
+            continue
+        for message in data.get("messages", []):
+            if message.get("role") != "user":
+                continue
+            for block in message.get("content", []):
+                text = block.get("text") if isinstance(block, dict) and block.get("type") == "text" else None
+                if not text or AMP_AUTOMATED.match(text) or AMP_THREAD_ID.search(text[:200]):
+                    continue
+                cleaned = clean_text(text)
+                if cleaned:
+                    yield Prompt("amp", data["id"], cleaned, timestamp(message, time.time()))
+
+
+def collect_prompts(home: Path, since_days: int | None, amp_threads: int = 0) -> tuple[list[Prompt], list[str]]:
     cutoff = time.time() - since_days * 86400 if since_days else None
     prompts: list[Prompt] = []
     missing: list[str] = []
@@ -183,6 +223,10 @@ def collect_prompts(home: Path, since_days: int | None) -> tuple[list[Prompt], l
                     continue
                 seen.add(key)
                 prompts.append(prompt)
+    if amp_threads and shutil.which("amp"):
+        prompts.extend(prompt for prompt in read_amp_threads(amp_threads) if not cutoff or prompt.timestamp >= cutoff)
+    elif amp_threads:
+        missing.append("amp")
     return prompts, missing
 
 
@@ -308,12 +352,13 @@ def main() -> int:
     parser.add_argument("--home", type=Path, default=Path.home())
     parser.add_argument("--since-days", type=int)
     parser.add_argument("--examples-per-signal", type=int, default=0)
+    parser.add_argument("--amp-threads", type=int, default=0, help="also read this many recent Amp threads through the amp CLI")
     parser.add_argument("--pretty", action="store_true")
     args = parser.parse_args()
 
     if args.examples_per_signal < 0:
         parser.error("--examples-per-signal must be at least 0")
-    prompts, missing = collect_prompts(args.home.expanduser(), args.since_days)
+    prompts, missing = collect_prompts(args.home.expanduser(), args.since_days, args.amp_threads)
     report = analyze(prompts, missing, args.home.expanduser(), args.examples_per_signal)
     report["runtime_health"] = {"pi_subagents": analyze_pi_runs(args.home.expanduser())}
     print(json.dumps(report, indent=2 if args.pretty else None, sort_keys=True))

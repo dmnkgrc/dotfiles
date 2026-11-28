@@ -6,7 +6,7 @@ The Claude Code aliases are `claude-opus-5-5` and `claude-sonnet-5-5`. Pi uses `
 
 ```md
 feature, refactoring: opus-5.5 @ medium
-UI: gpt-6-astra @ medium, opus-5.5 @ medium
+UI: opus-5.5 @ medium, gpt-6-astra @ medium
 bug-fix: opus-5.5 @ medium, gpt-6-astra @ medium
 perf-issue, hillclimb: opus-5.5 @ high
 general implementation: gpt-6.1-sol @ medium, sonnet-5.5 @ medium

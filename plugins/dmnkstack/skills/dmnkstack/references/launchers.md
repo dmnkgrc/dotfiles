@@ -49,9 +49,10 @@ Do not create a new workspace for a read-only specialist. One delegated writer m
 
 Use Amp when `AMP_THREAD_ID` is set and Conductor is not active. Amp threads replace Herdr panes and Conductor sessions; do not start Pi, Claude, or Herdr behind them.
 
+- One writer on the current task: stay in the current thread, even when the routed model differs. Say the routed model in one line ("Routed: <model> for <route>; this thread runs <current>. Switch models in Amp if you want it.") and continue. Never start a thread only to change model; a second thread splits the conversation and makes the user relay decisions between them.
 - Bounded read-only help on the current task (a reviewer, a search, a panel member): use the harness's subagent tool. It sees only its prompt, so give it the full contract.
-- An independently owned task, such as one ticket or one PR: start a thread with `create_thread`. Pick the agent mode or external agent that runs the selected model (`external-agent:claude-code` with `model:` and `effort:` features for Claude models, the matching mode for GPT, Grok, and others). Each orb thread gets its own checkout, so independent writers do not need extra worktrees, and they do not see the parent's uncommitted work.
-- Put the delivery contract in the first prompt, including the parent's thread ID and the instruction to report back with `send_thread_message`. Do not also wait on a thread asked to reply.
+- An independently owned task, such as one ticket, one PR, or a parallel slice, or a thread the user asks for: start a thread with `create_thread`. Pick the agent mode or external agent that runs the selected model (`external-agent:claude-code` with `model:` and `effort:` features for Claude models, the matching mode for GPT, Grok, and others). Each orb thread gets its own checkout, so independent writers do not need extra worktrees, and they do not see the parent's uncommitted work.
+- Put `routed by parent: <route>, <model>, <effort>` in the first prompt so the child skips routing. Put the delivery contract in it too, including the parent's thread ID and the instruction to report back with `send_thread_message`. Do not also wait on a thread asked to reply.
 - Send new evidence or decisions to a running child with `send_thread_message` instead of starting a replacement. Use `wait_for_threads` only when the parent cannot continue without the result, and read the outcome before treating an idle thread as done.
 - Archive child threads the user no longer needs only when the user asks.
 

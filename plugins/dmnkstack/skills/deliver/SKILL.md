@@ -25,6 +25,7 @@ For changes to visible UI or user interactions, load the bundled [`before-and-af
 - Include a short screen recording when behavior depends on motion, timing, gestures, or a multi-step interaction that screenshots cannot demonstrate. Show the changed behavior, not just navigation to the screen. Reuse suitable evidence from verification instead of capturing it twice.
 - Put evidence near the top of the PR, before implementation details. Preserve unrelated PR prose and replace only the skill's marked block when updating it. The handoff is the PR URL after the fetched body contains GitHub attachment URLs. Do not paste the block into the chat.
 - Check captures for secrets and private data before uploading. Do not commit capture files unless requested.
+- Record a short clip for every change to an interaction (hover, menus, dialogs, focus, drag, transitions) even when the user did not ask for one.
 - Skip media for changes with no meaningful visible behavior. If capture or upload prerequisites are missing, follow the bundled skill's setup steps first. If setup or uploads still fail, report the missing evidence and blocker in the PR and handoff. Do not claim visual verification succeeded.
 
 ## Full stop
@@ -34,12 +35,19 @@ When the user says "full stop", or a delegation contract grants it, own the chan
 The request authorizes, for this task's branch and PR only:
 
 - commit, push, and open or update the PR;
-- request review from the repository's review bots (for example Greptile) on every new head, following the repository's PR skill for how to trigger them;
+- request review from the repository's review bots (for example Greptile) on every new head, following the repository's PR skill for how to trigger them, and repeat after each fix until the bot reports its best score (for Greptile, 5/5) with no open valid findings;
+- request the repository's auto-approval path (an approval bot or label, as its PR skill defines it) once the PR qualifies. Approval bots are review bots, not human reviewers;
 - rebase or merge the base, resolve conflicts, and push with `--force-with-lease`;
 - fix failed checks and real review findings, and reply to and resolve findings you decline;
 - the test methods needed to prove the change, including running the app and browser automation.
 
-It never authorizes merging, enabling auto-merge, entering a merge queue, requesting human reviewers, pushing to the default branch, closing a PR, or changing anything outside the repository.
+On its own it never authorizes merging, enabling auto-merge, entering a merge queue, requesting human reviewers, pushing to the default branch, closing a PR, or changing anything outside the repository.
+
+The user's words extend the grant, and only as far as they say:
+
+- "…and merge", "handle everything until merged", or a later "merge" authorizes merging this PR once the ready gate passes and the current head is approved. Merge, then report the merge commit.
+- "Merge when X approves" authorizes merging after that approval on the current head. Watch for it as [babysit](references/babysit.md#watch-user-conditions) describes.
+- "Request a review from X" authorizes requesting that person only. Resolve the name to a GitHub handle from the repository's collaborators; ask only when the match is ambiguous.
 
 Run steps 1–9, then babysit until the ready gate passes on the latest head:
 
@@ -51,6 +59,8 @@ Run steps 1–9, then babysit until the ready gate passes on the latest head:
 
 Ask only when you cannot continue alone: the change cannot be proven, the gate cannot pass and you cannot fix it, the goal is ambiguous in a way that changes the result, another PR makes this one obsolete, or the next step is outside the grant. Put the PR link, blocker, and options in the question. Decide everything else and list those decisions in the report.
 
-Report the PR link, final head, verdict (ready, waiting on human approval, or blocked), proof, review outcome, declined findings, and remaining risks. State that the PR is open and unmerged.
+Then check auto-approval: when the PR qualifies, request it and wait for the result on the current head. When it declines for a cause the patch can fix, fix it and request again. When the PR does not qualify, name the unmet requirement in the report. Never claim a repository has no approval bot without reading its PR skill.
+
+Report the PR link, final head, verdict (merged, ready to merge, waiting on human approval, or blocked), proof, bot score, approval state, declined findings, and remaining risks. When merge was not authorized, end with one line the user can answer with "merge", and state that the PR is open and unmerged.
 
 Preserve global authentication and git configuration. Use an account-scoped command when several credentials exist. Do not merge, deploy, delete branches, or close work unless the user requested that action.
