@@ -6,13 +6,13 @@ Run `scripts/route.py` for every Dmnkstack task from whatever shell is current (
 
 If no key is configured, the script returns `status: local` with zero TypeSafe calls and exits successfully before skill discovery or provider queries. The current agent selects the route from the table below and the skill from installed frontmatter, then applies the same difficulty, model-pool, effort, availability, and quota rules. State that routing was local. Do not request a key or stop solely because TypeSafe is unconfigured. A local handoff is not a completed model selection or proof of availability.
 
-TypeSafe never decides conversation correction precedence, authority, commits, pushes, external actions, completion claims, difficulty, effort, model availability, or quota eligibility. Those remain deterministic. Explicitly invoked and mandatory skills still take precedence over semantic suggestions. With a configured key, a TypeSafe or API failure is a stop condition and must be reported as such; never claim a local fallback was TypeSafe-routed.
+TypeSafe never decides conversation correction precedence, authority, commits, pushes, external actions, completion claims, difficulty, effort, model availability, or quota eligibility. Those remain deterministic. Explicitly invoked and mandatory skills still take precedence over semantic suggestions. With a configured key, a TypeSafe or API failure is a stop condition and must be reported as such; never claim a local fallback was TypeSafe-routed. Inside Amp (`AMP_THREAD_ID` set), a router error or availability error never blocks the thread: continue in the current thread on its current model, say in one line that routing was skipped and why, and keep every authority rule. A brief that says "routed by parent: <route>, <model>, <effort>" skips routing entirely.
 
 The model profiles are:
 
 Profiles follow vendor model cards and independent benchmarks (Artificial Analysis, Terminal-Bench 4.0, CursorBench 4.0, FrontierCode, Code Arena WebDev) as of September 2026:
 
-- Opus 5.5: feature implementation, behavior-preserving refactors and performance work, root-cause debugging, code review, large migrations, repository exploration, and the hardest long-horizon coding and terminal tasks.
+- Opus 5.5: UI implementation inside an existing design system, feature implementation, behavior-preserving refactors and performance work, root-cause debugging, code review, large migrations, repository exploration, and the hardest long-horizon coding and terminal tasks.
 - Sonnet 5.5: well-scoped terminal and shell work (CLI tools, scripts, build and environment commands) and polished long-form prose. Not for ordinary bounded code changes Sol handles more cheaply, routine descriptions Luna handles, or open-ended, consequential, or the hardest long-horizon work. It shares Anthropic quota with Opus, so it is no fallback for it.
 - GPT-6 Astra: frontend and web UI, computer use, judgment on ambiguous scope and architecture tradeoffs, and very large inputs. Slow to first token.
 - GPT-6.1 Sol: cost-efficient bounded implementation, high-volume agent loops, and swarm slices.

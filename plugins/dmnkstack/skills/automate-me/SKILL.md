@@ -16,6 +16,8 @@ Run:
 python3 scripts/analyze_history.py --pretty --examples-per-signal 3
 ```
 
+Inside Amp, or when the `amp` CLI is signed in, add `--amp-threads 100 --since-days 21`. The script exports those threads and keeps only typed prompts, dropping harness events, child-thread briefs, and Space setup text.
+
 The script reads known local history formats, extracts user prompts, removes common path and identity fragments from examples, and reports recurring signals. Read [references/sources.md](references/sources.md) when a source is missing or its format changed.
 
 ## Turn evidence into preferences

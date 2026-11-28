@@ -11,11 +11,11 @@ In Dmnkstack, replace `skill/scripts/format.mjs` in the examples with the absolu
 
 ## Outcome
 
-Write the block onto the pull request with `gh pr create` or `gh pr edit`, `--body-file`, and `--attach`. Do that before you reply.
+Write the block onto the pull request with `gh pr create` or `gh pr edit`, `--body-file`, and `--attach`. In an Amp orb, publish the media with Amp instead; see [Publish from an Amp orb](#publish-from-an-amp-orb). Do that before you reply.
 
 Do not paste the formatted markdown, image tables, or capture files into the chat. A chat preview leaves the PR unchanged.
 
-Done only when `gh pr view --json body` shows `https://github.com/user-attachments/assets/` URLs inside `<!-- before-and-after:start/end -->` and that block has no local `./captures/` paths.
+Done only when `gh pr view --json body` shows `https://github.com/user-attachments/assets/` URLs, or Amp-published `https://ampcode.com/user-content/` URLs, inside `<!-- before-and-after:start/end -->` and that block has no local `./captures/` paths.
 
 ## Set up missing prerequisites
 
@@ -142,6 +142,17 @@ gh pr edit "$PR" --body-file /tmp/pr-body-next.md "${ATTACH_ARGS[@]}"
 Run the formatter and `gh` from the same directory. `gh --attach` uploads the local files to GitHub and rewrites their matching local references in the PR body.
 
 After publishing, fetch or open the PR description and confirm that no `./captures/...` references remain inside the marked block and that the evidence appears in the intended reading order.
+
+### Publish from an Amp orb
+
+`gh --attach` fails in Amp orbs with `unsupported authentication type` or `attaching files requires write access to the repository`. Do not retry it with another `gh` build or token, and do not ship the PR without media. Publish the files through Amp:
+
+1. Run the formatter as above, without `--attach`, and keep its local references.
+2. Call `thread_file_url` from `amp` through `code_exec` with `public: true` and the paths from `--attach-list`. It returns one public URL per file.
+3. Replace each local reference in the block with its URL, then run `gh pr edit "$PR" --body-file /tmp/pr-body-next.md`.
+4. GitHub plays only videos uploaded through GitHub. For a recording, also publish an animated GIF of it (for example, made with `ffmpeg`), embed the GIF, and link the video URL under it.
+
+The URLs stay public until someone runs `amp files delete <url>`. Publish only media that passed inspection, and check that each URL returns the file without a login, for example with `curl -sIL`.
 
 ### Publish a video table
 

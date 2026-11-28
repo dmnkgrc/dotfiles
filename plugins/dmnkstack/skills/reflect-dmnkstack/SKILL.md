@@ -20,7 +20,7 @@ Only the first two belong to Dmnkstack. Leave repository-specific facts in the r
 
 ## Record evidence
 
-Read [references/evidence.md](references/evidence.md). Append a concise observation to `${XDG_STATE_HOME:-$HOME/.local/state}/dmnkstack/reflections.jsonl`. Do not include source code, secrets, issue text, repository names, or raw conversation text.
+Read [references/evidence.md](references/evidence.md). Append a concise observation to `${XDG_STATE_HOME:-$HOME/.local/state}/dmnkstack/reflections.jsonl`. Do not include source code, secrets, issue text, repository names, or raw conversation text. In an Amp orb this file is lost with the orb; say so, and promote a lasting lesson to the dotfiles working style through a pull request when the user asks.
 
 Update `${XDG_CONFIG_HOME:-$HOME/.config}/dmnkstack/working-style.md` when the user explicitly states a lasting preference or the same lesson has enough independent evidence. Update `models.md` only after repeated model-task evidence or a direct instruction.
 

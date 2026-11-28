@@ -7,6 +7,7 @@ The analyzer checks these local sources when they exist:
 - Pi conversations: `~/.pi/agent/sessions/**/*.jsonl`
 - Pi routing health: `~/.pi/agent/run-history.jsonl`
 - Cursor: `~/.cursor/prompt_history.json` and `~/.cursor/projects/*/agent-transcripts/*/*.jsonl`
+- Amp, with `--amp-threads N`: `amp threads list --json` and `amp threads export <id>`
 
 Formats are runtime-owned and may change. Treat an unreadable source as missing evidence. Do not modify, migrate, or delete source history.
 
