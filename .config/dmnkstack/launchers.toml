@@ -33,6 +33,11 @@ executors = ["claude", "pi"]
 models = ["grok-4.7", "grok-4.5", "composer-2.5"]
 executors = ["pi"]
 
+[families.google]
+models = ["gemini-4-neon"]
+executors = ["pi"]
+# Outside Amp, only when a Pi provider's catalog lists the model.
+
 [aliases."grok-4.7"]
 pi = "grok-4.7@256k"
 

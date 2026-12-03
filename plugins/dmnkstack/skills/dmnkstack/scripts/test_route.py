@@ -198,6 +198,34 @@ def check_sonnet_and_sol_share_model_call() -> None:
     assert result["model"] == {**picked, "effort": "medium"}
 
 
+def check_panel_seat_never_leads() -> None:
+    answer = {"choice": "review", "confidence": 0.95, "probabilities": {"review": 0.95}}
+    payload = {"answers": {"route": answer, "skill": {**answer, "choice": "none", "probabilities": {"none": 0.95}}}, "usage": {"input_tokens": 1, "output_tokens": 1}}
+    state = {"available": True, "usage_known": False, "remaining_percent": None}
+    for pool, lead in (
+        ([{"model": "gemini-4-neon", "effort": "high"}, {"model": "opus-5.5", "effort": "high"}], "opus-5.5"),
+        ([{"model": "gemini-4-neon", "effort": "high"}], "gemini-4-neon"),
+    ):
+        output = io.StringIO()
+        with (
+            patch("route.typesafe_key", return_value="configured-key"),
+            patch("route.installed_skills", return_value={"debug": {"description": "Debug", "body": ""}}),
+            patch("route.claude_usage", return_value={}),
+            patch("route.cursor_usage", return_value={}),
+            patch("route.pi_models", return_value=set()),
+            patch("route.normalize_models", return_value={"gemini-4-neon": state, "opus-5.5": state}),
+            patch("route.configured_pools", return_value={"primary": pool, "fallback": []}),
+            patch("route.typesafe_call", return_value=payload) as api,
+            patch("sys.argv", ["route.py", "Review this diff with independent models"]),
+            redirect_stdout(output),
+        ):
+            assert route.main() == 0
+        result = json.loads(output.getvalue())
+        assert api.call_count == 1
+        assert result["model"]["choice"] == lead
+        assert "gemini-4-neon" in result["quota"]["eligible"]
+
+
 def main() -> None:
     check_https_trust()
     check_credential_safety()
@@ -205,6 +233,7 @@ def main() -> None:
     check_optional_typesafe()
     check_single_candidate_skips_model_call()
     check_sonnet_and_sol_share_model_call()
+    check_panel_seat_never_leads()
     claude = route.parse_claude_usage(
         {
             "local_command": "usage",
