@@ -20,6 +20,9 @@ Read the active repository instructions and matching project skills first. Use `
 4. Write competing hypotheses. For each one, name the observation that would confirm or reject it.
 5. Run the cheapest discriminating check first. Keep observed facts separate from inference.
 6. Identify the owning boundary and explain why it is the root cause.
+7. If the deciding fact took a deep dig to find, propose the cheap, always-on signal (a log line, metric, assertion, or error message) that would have shown it at first look.
+
+For performance work, vet the baseline and every later number with `benchmark-checklist` before planning from it or reporting it.
 
 Do not edit when the request is diagnosis-only. Return the cause, evidence, confidence, and remaining unknowns.
 

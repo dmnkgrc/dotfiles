@@ -1,0 +1,4 @@
+interface:
+  display_name: "Correct"
+  short_description: "Make repeated agent mistakes impossible"
+  default_prompt: "Use $correct to turn the mistakes agents keep repeating here into checks that fail."

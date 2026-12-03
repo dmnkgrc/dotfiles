@@ -50,7 +50,10 @@ Project skills own domain rules. Dmnkstack owns task classification, model choic
 | Triage a Jam or captured bug report | bug-fix | `jam-triage` | bug-fix |
 | Investigate logs, traces, metrics, runs, or workflows | investigation | `observe` | bug-fix, perf-issue, or why roles |
 | Prove a completion claim | verification | `verify` | bug-fix or fast mechanical work |
+| Vet a measured speedup, regression, latency, or eval result | verification | `benchmark-checklist` | perf-issue, hillclimb |
+| Generate or audit a project verification skill | verification | `create-verification-skill` or `maintain-verification-skill` | feature or general implementation |
 | Write the failing regression first | bug-fix | `tdd` | bug-fix |
+| Stop agents repeating a corrected mistake in a repository | design | `correct` | judgment |
 | Assess hidden downstream risk | review | `blast-radius` | judgment |
 | Settle types, interfaces, or ownership | design | `architect` | architect runners |
 | Implement a Figma or visual specification | UI | `design-handoff` | UI |
