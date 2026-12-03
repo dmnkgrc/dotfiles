@@ -6,9 +6,11 @@ The implementation and personal workflow rules in this plugin are maintained ind
 
 ## Skills
 
-Dmnkstack routes everyday work through 24 callable skills for debugging, verification, TDD, code walkthroughs, code archaeology, Figma handoff, Jam triage, observability, architecture, delegation, multi-model review, task recovery, and git delivery.
+Dmnkstack routes everyday work through 28 callable skills for debugging, verification, benchmark vetting, TDD, code walkthroughs, code archaeology, Figma handoff, Jam triage, observability, architecture, repeated-mistake correction, delegation, multi-model review, task recovery, and git delivery.
 
 Use `dmnkstack` as the sticky router, or invoke a workflow directly with `debug`, `how`, `why`, `verify`, `architect`, `arena`, `interrogate`, `swarm`, `figure-it-out`, and the other skills under `skills/`.
+
+`correct`, `benchmark-checklist`, `create-verification-skill`, and `maintain-verification-skill` are adapted from Pstack revision [`ee0b0d82`](https://github.com/cursor/plugins/tree/ee0b0d82edfc0b352f78943a4703b7866d0f98e6/pstack) under the MIT license included in each skill. `benchmark-checklist` folds in Pstack's `principle-explain-the-number`, and generated verification skills go under `.agents/skills/verify-<app>/`.
 
 `deliver` babysits PRs through checks, review bots, and base-branch drift. Saying "full stop" runs it end to end: bot review until its best score, auto-approval when the repository has one, and conditions you set. It merges only when you say so. `deliver` uses the bundled [before-and-after](skills/before-and-after/SKILL.md) skill for visual PR evidence, including video when screenshots cannot demonstrate the behavior. The skill and formatter come from [vercel-labs/before-and-after](https://github.com/vercel-labs/before-and-after/tree/8306d34f459b6704e08e6adb5829fcddb0dc3557), revision `8306d34f459b6704e08e6adb5829fcddb0dc3557`, under its included [PolyForm Shield license](skills/before-and-after/LICENSE). Capture requires `agent-browser`; uploads require a `gh` version supporting `--attach`. Run the bundled formatter check with `node --test plugins/dmnkstack/skills/before-and-after/scripts/format.test.mjs`.
 

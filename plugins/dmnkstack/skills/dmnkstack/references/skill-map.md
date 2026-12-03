@@ -16,7 +16,10 @@ This is an explanatory map, not the routing inventory. Routing uses currently in
 - `debug` reproduces, isolates, fixes, and verifies failures.
 - `tdd` writes a focused failing regression before the fix.
 - `verify` proves a completion claim against the real artifact.
+- `create-verification-skill` generates a project-local skill that drives the app like a user; `maintain-verification-skill` keeps its feature map honest.
+- `benchmark-checklist` vets a measured number before anyone trusts, reports, or acts on it.
 - `blast-radius` finds hidden consumers and proves safety assumptions.
+- `correct` turns mistakes agents repeat in a repository into architecture, types, lints, or tests that make them impossible.
 
 ## Design and compare
 

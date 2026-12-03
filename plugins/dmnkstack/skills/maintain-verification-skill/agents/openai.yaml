@@ -1,0 +1,4 @@
+interface:
+  display_name: "Maintain Verification Skill"
+  short_description: "Keep the verify skill and feature map honest"
+  default_prompt: "Use $maintain-verification-skill to audit this repository's verify skill against the app."

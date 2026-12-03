@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Verification Skill"
+  short_description: "Generate a skill that drives this app like a user"
+  default_prompt: "Use $create-verification-skill to generate and prove a verify skill for this repository."

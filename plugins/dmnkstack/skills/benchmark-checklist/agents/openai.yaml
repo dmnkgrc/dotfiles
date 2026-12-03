@@ -1,0 +1,4 @@
+interface:
+  display_name: "Benchmark Checklist"
+  short_description: "Vet a measured number before trusting it"
+  default_prompt: "Use $benchmark-checklist to vet this measurement before reporting it."
