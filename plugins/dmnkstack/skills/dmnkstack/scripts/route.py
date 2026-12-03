@@ -61,9 +61,14 @@ MODEL_PROFILES = {
     "gpt-6.1-sol": "Cost-efficient implementation with clear acceptance criteria, high-volume agent loops, parallel swarm slices, and routine tooling work.",
     "gpt-6-luna": "Deterministic mechanical work with a known check: proven renames, formatting, generated updates, obvious one-line changes, version bumps, and routine pull request descriptions assembled from verified facts.",
     "grok-4.7": "Low-cost bounded coding tasks when the frontier models are unavailable.",
+    "gemini-4-neon": "An added third-vendor seat in review, design, and arena panels and cross-judging.",
 }
 
+# Panel pools list these models, but they never lead: the router picks the first seat from the rest.
+PANEL_SEATS_ONLY = {"gemini-4-neon"}
+
 MODEL_EXECUTORS = {
+    "gemini-4-neon": ("pi",),
     "grok-4.7": ("pi",),
     "gpt-6.1-sol": ("pi",),
     "gpt-6-astra": ("pi",),
@@ -650,9 +655,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     eligible = [target["model"] for target in eligible_targets]
     if not eligible:
         raise RoutingError("No configured model is available after deterministic availability and quota checks")
+    leads = [name for name in eligible if name not in PANEL_SEATS_ONLY] or eligible
     questions: dict[str, Any] = {}
-    if len(eligible) > 1:
-        questions["model"] = {"type": "choice", "instructions": "Which model is the best fit for `task`, given its `route`, `role`, and `difficulty`? Choose only by the capability profiles.", "criteria": {name: MODEL_PROFILES[name] for name in eligible}}
+    if len(leads) > 1:
+        questions["model"] = {"type": "choice", "instructions": "Which model is the best fit for `task`, given its `route`, `role`, and `difficulty`? Choose only by the capability profiles.", "criteria": {name: MODEL_PROFILES[name] for name in leads}}
     reranked = False
     probabilities = selected_skill["probabilities"]
     ranked = sorted((name for name in probabilities if name != "none"), key=lambda name: probabilities[name], reverse=True)
@@ -666,12 +672,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         questions["skill"] = {"type": "choice", "instructions": "Rerank these close skill candidates using their detailed instructions. Choose none if all are near-matches.", "criteria": detailed}
         reranked = True
     payloads = [first]
-    model = {"choice": eligible[0], "confidence": 1.0, "probabilities": {eligible[0]: 1.0}}
+    model = {"choice": leads[0], "confidence": 1.0, "probabilities": {leads[0]: 1.0}}
     if questions:
         second = typesafe_call(key, {"task": args.task, "route": route["choice"], "role": role, "difficulty": level}, questions)
         payloads.append(second)
         if "model" in questions:
-            model = choice(second, "model", set(eligible))
+            model = choice(second, "model", set(leads))
         if reranked:
             selected_skill = choice(second, "skill", set(questions["skill"]["criteria"]))
     target = next(target for target in eligible_targets if target["model"] == model["choice"])

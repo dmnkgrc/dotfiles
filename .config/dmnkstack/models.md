@@ -19,18 +19,18 @@ hardest tasks: opus-5.5 @ high
 
 how explorer: opus-5.5 @ medium
 how explainer: opus-5.5 @ medium
-how critics: opus-5.5 @ high, gpt-6-astra @ high, gpt-6.1-sol @ high
+how critics: opus-5.5 @ high, gpt-6-astra @ high, gpt-6.1-sol @ high, gemini-4-neon @ high
 why investigators: opus-5.5 @ medium
 why synthesizer: opus-5.5 @ medium
 
 reflect tooling: gpt-6.1-sol @ high
 reflect judgment, divergent, synthesizer: gpt-6.1-sol @ high
 
-arena runners: opus-5.5 @ high, gpt-6-astra @ high, gpt-6.1-sol @ high
-arena cross-judge pool: opus-5.5 @ high, gpt-6-astra @ high, gpt-6.1-sol @ high
+arena runners: opus-5.5 @ high, gpt-6-astra @ high, gpt-6.1-sol @ high, gemini-4-neon @ high
+arena cross-judge pool: opus-5.5 @ high, gpt-6-astra @ high, gpt-6.1-sol @ high, gemini-4-neon @ high
 swarm workers: gpt-6.1-sol @ high
-architect runners: gpt-6-astra @ high, opus-5.5 @ high, gpt-6.1-sol @ high
-interrogate reviewers: opus-5.5 @ high, gpt-6-astra @ high, gpt-6.1-sol @ high
+architect runners: gpt-6-astra @ high, opus-5.5 @ high, gpt-6.1-sol @ high, gemini-4-neon @ high
+interrogate reviewers: opus-5.5 @ high, gpt-6-astra @ high, gpt-6.1-sol @ high, gemini-4-neon @ high
 
 fallback feature, refactoring, perf-issue, hillclimb: gpt-6-astra @ high, gpt-6.1-sol @ high, grok-4.7 @ high
 fallback UI: gpt-6.1-sol @ medium, grok-4.7 @ medium

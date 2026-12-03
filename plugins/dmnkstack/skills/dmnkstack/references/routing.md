@@ -18,6 +18,7 @@ Profiles follow vendor model cards and independent benchmarks (Artificial Analys
 - GPT-6.1 Sol: cost-efficient bounded implementation, high-volume agent loops, and swarm slices.
 - GPT-6 Luna: deterministic mechanical edits with a known check and routine pull request descriptions assembled from verified facts.
 - Grok 4.7: low-cost fallback for bounded coding when frontier models are unavailable.
+- Gemini 4 Neon: a third vendor's independent read in review, design, and arena panels and cross-judging. It sits only in panel pools and never leads: `route.py` picks the first seat from the other models, and Gemini fills a later one. Amp always launches it; elsewhere it needs a Pi provider whose catalog lists it.
 
 ## Precedence
 
@@ -99,7 +100,7 @@ On an exe.dev VM, Pi model presence comes from `~/.pi/agent/settings.json`. Do n
 
 Preserve the configured pool order. Remove unavailable and exhausted primary candidates, then rank the healthy primary pool using TypeSafe when configured or local judgment otherwise. If no healthy primary remains, do the same for the fallback pool. Retain scarce primary or fallback candidates only when no healthy candidate exists in either pool. A candidate with unknown usage remains eligible rather than being falsely marked exhausted. Report normalized usage and any scarcity substitution without prompts, repository content, credentials, or raw provider output.
 
-Lists in `models.md` are candidate pools. TypeSafe or the current agent ranks eligible models within the active pool using the capability profiles above; file order is not a semantic ranking. For ordinary review, use one fresh reviewer. For consequential work or a material disputed finding, add a second reviewer from a different model family when available. Explicit multi-model review uses at least two models. Reserve all four for an explicit full-panel request or an unresolved consequential disagreement. Apply the same sizing to `how critics` and design comparisons; an explicit arena still needs at least two attempts.
+Lists in `models.md` are candidate pools. TypeSafe or the current agent ranks eligible models within the active pool using the capability profiles above; file order is not a semantic ranking. For ordinary review, use one fresh reviewer. For consequential work or a material disputed finding, add a second reviewer from a different vendor than the first when available, so Claude, OpenAI, and Gemini each hold at most one seat until the panel needs more. Explicit multi-model review uses at least two models. Reserve all four for an explicit full-panel request or an unresolved consequential disagreement. Apply the same sizing to `how critics` and design comparisons; an explicit arena still needs at least two attempts.
 
 Try the primary pool, then the `fallback ROLE` pool. Check the model, effort, executor, provider when required, manager, and authentication before launch. Never interpret `current` as a model fallback. Reuse the current session only if its actual model meets the selection or the phase-retention rule applies.
 
