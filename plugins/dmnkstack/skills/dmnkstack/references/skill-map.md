@@ -34,7 +34,8 @@ This is an explanatory map, not the routing inventory. Routing uses currently in
 ## Preserve and deliver
 
 - `show-me-your-work` keeps a compact decision trail.
-- `deliver` commits, pushes, opens or updates a pull request, and babysits it when authorized. "Full stop" runs it end to end and stops with the PR ready to merge.
+- `deliver` commits, pushes, opens or updates a pull request, and babysits it when authorized. "Full stop" runs it end to end and leaves the PR open.
+- `full-send` uses the same delivery loop and merges once the PR gate passes. Only an explicit invocation grants merge authority.
 - `before-and-after` attaches screenshots and recordings to PRs; `deliver` uses it for visual changes.
 - `reflect-dmnkstack` records durable lessons without leaking project facts.
 - `automate-me` learns working preferences from local conversation history.

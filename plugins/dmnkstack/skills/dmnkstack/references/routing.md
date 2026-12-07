@@ -30,7 +30,7 @@ Apply constraints in this order:
 4. The most specific matching project skill
 5. Dmnkstack working style and playbook defaults
 
-Project skills own domain rules. Dmnkstack owns task classification, model choice, agent coordination, and proof. Never copy project-specific rules into Dmnkstack.
+Project skills own domain rules. Dmnkstack owns task classification, model choice, agent coordination, proof, and the user's delivery preferences. Refer to repository rules instead of copying them.
 
 ## Conversation state
 
@@ -73,6 +73,7 @@ Project skills own domain rules. Dmnkstack owns task classification, model choic
 | Publish an authorized change | delivery | `deliver` | current |
 | Watch a PR, fix its checks and findings, or keep it current with the base | delivery | `deliver` babysit | current |
 | "Full stop": take a change to a PR ready to merge | delivery | `deliver` full stop | current |
+| Explicit "full send": finish delivery and merge this PR once its gate passes | delivery | `full-send` plus `deliver` | current |
 | Split several tickets or PRs into owned threads | delegation | `delegate` one thread per ticket | selected task role |
 
 Use the narrow role when several match. A small mechanical edit does not need a feature model. An unknown failure stays in diagnosis until evidence identifies a change.
