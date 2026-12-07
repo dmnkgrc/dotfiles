@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: Prepare and publish a completed software change through the user's requested git workflow. Use when the user explicitly asks to commit, push, open or update a pull request, babysit or watch a PR, address delivery checks or review findings, rebase a PR, says "full stop", or hands off a branch. This skill does not authorize merging, deploying, or publishing when those actions were not requested.
+description: Prepares or publishes a change through the repository's PR workflow. Use when asked to commit, push, open or update a PR, babysit-pr or watch a PR, handle checks or review findings, rebase a PR, run "full stop" or "full-stop", or hand off a branch. Full stop leaves the PR open; use full-send for an explicit full-send request.
 ---
 
 # Deliver
@@ -30,37 +30,30 @@ For changes to visible UI or user interactions, load the bundled [`before-and-af
 
 ## Full stop
 
-When the user says "full stop", or a delegation contract grants it, own the change from its current state to a PR that is ready for the user to merge. The user is not watching, so do not stop at each step to ask.
+"Full stop" takes this task to an open, unmerged PR. It does not grant permission to request a human reviewer, merge, enable auto-merge, enter a merge queue, or push to the default branch. A separate explicit request can authorize those actions for this PR. [`full-send`](../full-send/SKILL.md) uses the same delivery loop with a different endpoint.
 
-The request authorizes, for this task's branch and PR only:
+### Shared delivery loop
 
-- commit, push, and open or update the PR;
-- request review from the repository's review bots (for example Greptile) on every new head, following the repository's PR skill for how to trigger them, and repeat after each fix until the bot reports its best score (for Greptile, 5/5) with no open valid findings;
-- request the repository's auto-approval path (an approval bot or label, as its PR skill defines it) once the PR qualifies. Approval bots are review bots, not human reviewers;
-- rebase or merge the base, resolve conflicts, and push with `--force-with-lease`;
-- fix failed checks and real review findings, and reply to and resolve findings you decline;
-- the test methods needed to prove the change, including running the app and browser automation.
+Full stop or full send authorizes finishing the change, proving it, committing and publishing the task branch and PR, fixing real findings and CI failures, refreshing the branch from its base, and requesting the repository's review bots and eligible auto-approval. Use the test methods needed for proof, including running the app and browser automation, within repository and harness rules. A delegation contract can grant full stop within its stated limits.
 
-On its own it never authorizes merging, enabling auto-merge, entering a merge queue, requesting human reviewers, pushing to the default branch, closing a PR, or changing anything outside the repository.
+Before preparing the PR, read the repository's scoped guidance and most specific PR skill. Use it for review, verification, publication, score thresholds, retry limits, and approval rules; do not run a second parallel PR workflow. Use steps 1–9 above where the repository does not provide a workflow. Start on a task branch. If auto-merge or a queue is already active, ask how to handle it before modifying the PR unless merge is authorized and you have verified the merge gate.
 
-The user's words extend the grant, and only as far as they say:
+Before pushing or rebasing an approved PR, verify whether repository rules would dismiss its approvals. If they would, or you cannot verify the rules, finish local work and ask before pushing; name the approval at risk. Never dismiss a review, change review protection, or bypass an approval requirement to keep delivery moving. If a rebase is needed and allowed, use an explicit `--force-with-lease=<branch>:<observed-head>` on this task's branch only.
 
-- "…and merge", "handle everything until merged", or a later "merge" authorizes merging this PR once the ready gate passes and the current head is approved. Merge, then report the merge commit.
-- "Merge when X approves" authorizes merging after that approval on the current head. Watch for it as [babysit](references/babysit.md#watch-user-conditions) describes.
-- "Request a review from X" authorizes requesting that person only. Resolve the name to a GitHub handle from the repository's collaborators; ask only when the match is ambiguous.
+### PR gate
 
-Run steps 1–9, then babysit until the ready gate passes on the latest head:
+Use [babysit](references/babysit.md) to keep the gate current on the latest PR head:
 
-- Proof from this session covers every change in the diff.
-- Required checks are green.
-- The review bots reviewed the latest head, and each finding is fixed or declined with a written reason.
+- Proof covers the final diff; applicable repository conventions and local verification gates pass.
+- Required CI checks are green on the exact head SHA.
+- Required review bots reviewed that SHA and met the required scores. Fix valid findings or record why a finding does not apply. Do not invent a score threshold for a repository that has none.
 - No human review still requests changes.
-- The branch is not `BEHIND` or `DIRTY`, and no base commits that landed after the last green run touch this PR's files.
+- The PR is open and not a draft. It is not `BEHIND` or `DIRTY`, and no base commits that landed after the last green run touch this PR's files.
 
-Ask only when you cannot continue alone: the change cannot be proven, the gate cannot pass and you cannot fix it, the goal is ambiguous in a way that changes the result, another PR makes this one obsolete, or the next step is outside the grant. Put the PR link, blocker, and options in the question. Decide everything else and list those decisions in the report.
+User gate for `cortea-ai/cortea` frontend changes: use `cortea-pr` and its `cortea-fe-pr` gate. Check every applicable convention against the committed diff and record the PASS/FAIL/N/A evidence before requesting Greptile on a review-ready head. Require zero unresolved convention failures or missing required verification and a completed Greptile review with 5/5 on the final head. A clean local review or green CI does not substitute for that score. Fix actionable findings within the repository's round budget; report a lower or missing score as blocked if the budget or retry limit runs out.
 
-Then check auto-approval: when the PR qualifies, request it and wait for the result on the current head. When it declines for a cause the patch can fix, fix it and request again. When the PR does not qualify, name the unmet requirement in the report. Never claim a repository has no approval bot without reading its PR skill.
+Once the gate passes, follow the repository's auto-approval instructions. If the current head already has the needed approvals, keep them. Otherwise, request auto-approval when eligible and wait for the result on that SHA. If it declines for a cause this patch can fix, fix it within the repository's limits and recheck the new head. If the bot is unavailable or the PR does not qualify, record why. An old bot approval or a new review request does not count as approval.
 
-Report the PR link, final head, verdict (merged, ready to merge, waiting on human approval, or blocked), proof, bot score, approval state, declined findings, and remaining risks. When merge was not authorized, end with one line the user can answer with "merge", and state that the PR is open and unmerged.
+### Full stop handoff
 
-Preserve global authentication and git configuration. Use an account-scoped command when several credentials exist. Do not merge, deploy, delete branches, or close work unless the user requested that action.
+Leave the PR open and unmerged. Report the PR link, final head, proof, check and review results, approval state, and any declined findings or remaining blockers. Call it ready to merge only if it meets the repository's approval and merge requirements; if only required approval remains, say so. Do not pick a reviewer on the user's behalf.

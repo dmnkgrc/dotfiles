@@ -1,0 +1,4 @@
+interface:
+  display_name: "Full Send"
+  short_description: "Verify, review, and merge a pull request"
+  default_prompt: "Use $full-send to take this change through the repository's PR gates to merge."
