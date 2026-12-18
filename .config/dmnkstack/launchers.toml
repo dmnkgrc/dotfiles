@@ -21,11 +21,11 @@ local_auth = "macos-keychain"
 remote_auth = "environment"
 
 [families.openai_codex]
-models = ["gpt-6-astra", "gpt-6.1-sol", "gpt-6-luna", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.5", "gpt-5.4"]
+models = ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6-luna", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.5", "gpt-5.4"]
 executors = ["codex", "pi"]
 
 [families.anthropic]
-models = ["fable-5.1", "fable-5", "opus-5.5", "sonnet-5.5", "opus-5", "opus-4-8", "sonnet-5-1m", "sonnet-4-6", "haiku-4-5"]
+models = ["fable-5.2", "fable-5.1", "fable-5", "opus-5.5", "sonnet-5.5", "haiku-5.5", "opus-5", "opus-4-8", "sonnet-5-1m", "sonnet-4-6", "haiku-4-5"]
 executors = ["claude", "pi"]
 # Pi only while Cursor included API usage remains (apiPercentUsed < 100).
 
@@ -52,6 +52,10 @@ pi = "opus-5.5@300k"
 [aliases."sonnet-5.5"]
 claude = "claude-sonnet-5-5"
 pi = "claude-sonnet-5-5@300k"
+
+[aliases."haiku-5.5"]
+claude = "claude-haiku-5-5"
+pi = "claude-haiku-5-5"
 
 [aliases."opus-5"]
 claude = "opus"

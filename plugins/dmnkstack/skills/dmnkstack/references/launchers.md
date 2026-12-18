@@ -28,7 +28,7 @@ conductor --json session create \
   --message-file <prompt-file>
 ```
 
-`--model` is the executor alias from `launchers.toml`. Sol, Luna, and Astra use `--agent codex` and the matching Conductor catalog model id. Sol is `gpt-6.1-sol`. Grok uses Pi (`grok-4.7@256k`), never `--agent cursor`. If Conductor does not list the selected OpenAI model for `codex`, use the role fallback chain or stop; do not substitute Pi inside Conductor.
+`--model` is the executor alias from `launchers.toml`. OpenAI models (`gpt-6.3-astra`) use `--agent codex` and the matching Conductor catalog model id. If Conductor does not list the selected OpenAI model for `codex`, use the role fallback chain or stop; do not substitute Pi inside Conductor.
 
 The parent owns the whole round trip:
 
@@ -51,8 +51,8 @@ Use Amp when `AMP_THREAD_ID` is set and Conductor is not active. Amp threads rep
 
 - One writer on the current task: stay in the current thread, even when the routed model differs. Say the routed model in one line ("Routed: <model> for <route>; this thread runs <current>. Switch models in Amp if you want it.") and continue. Never start a thread only to change model; a second thread splits the conversation and makes the user relay decisions between them.
 - Bounded read-only help on the current task (a reviewer, a search, a panel member): use the harness's subagent tool. It sees only its prompt, so give it the full contract. A subagent runs on the current thread's model, so it fills only a panel seat on that model.
-- A panel seat on another model: start a read-only thread with `create_thread`, `model` set to the seat's Amp model (`opus-5.5` → `anthropic/claude-opus-5-5`, `sonnet-5.5` → `anthropic/claude-sonnet-5-5`, `gpt-6-astra` → `openai/gpt-6-astra`, `gpt-6.1-sol` → `openai/gpt-6.1-sol`, `gpt-6-luna` → `openai/gpt-6-luna`, `grok-4.7` → `xai/grok-4.7`, `gemini-4-neon` → `google-vertex/gemini-4-neon`), and `effort` set to the seat's effort. Give it the full contract, tell it not to edit, and ask it to report back with `send_thread_message`. If Amp rejects the model, drop the seat and report the reduced coverage.
-- An independently owned task, such as one ticket, one PR, or a parallel slice, or a thread the user asks for: start a thread with `create_thread`. Pick the agent mode or external agent that runs the selected model (`external-agent:claude-code` with `model:` and `effort:` features for Claude models, the matching mode for GPT, Grok, and others). Each orb thread gets its own checkout, so independent writers do not need extra worktrees, and they do not see the parent's uncommitted work.
+- A panel seat on another model: start a read-only thread with `create_thread`, `model` set to the seat's Amp model (`opus-5.5` → `anthropic/claude-opus-5-5`, `haiku-5.5` → `anthropic/claude-haiku-5-5`, `gpt-6.3-astra` → `openai/gpt-6.3-astra`, `gemini-4-neon` → `google-vertex/gemini-4-neon`), and `effort` set to the seat's effort. Give it the full contract, tell it not to edit, and ask it to report back with `send_thread_message`. If Amp rejects the model, drop the seat and report the reduced coverage.
+- An independently owned task, such as one ticket, one PR, or a parallel slice, or a thread the user asks for: start a thread with `create_thread`. Pick the agent mode or external agent that runs the selected model (`external-agent:claude-code` with `model:` and `effort:` features for Claude models, `openai/gpt-6.3-astra` for GPT-6.3 Astra, `google-vertex/gemini-4-neon` for Gemini 4 Neon). Each orb thread gets its own checkout, so independent writers do not need extra worktrees, and they do not see the parent's uncommitted work.
 - Put `routed by parent: <route>, <model>, <effort>` in the first prompt so the child skips routing. Put the delivery contract in it too, including the parent's thread ID and the instruction to report back with `send_thread_message`. Do not also wait on a thread asked to reply.
 - Send new evidence or decisions to a running child with `send_thread_message` instead of starting a replacement. Use `wait_for_threads` only when the parent cannot continue without the result, and read the outcome before treating an idle thread as done.
 - Archive child threads the user no longer needs only when the user asks.
@@ -101,9 +101,9 @@ Native model arguments:
 - Pi: `--provider <catalog-provider> --model <model> --thinking <effort>`. Preserve the provider from discovery; do not assume every model uses OpenAI Codex.
 - Claude: `--model <model> --effort <effort>`
 
-Rewrite the logical name from `models.md` through `[aliases.<name>.<executor>]` in `launchers.toml` before those flags. Pi for `grok-4.7` is `grok-4.7@256k`. `claude` for `fable-5.1` is `fable`. Missing key: pass the logical name. Current-session reuse matches the logical name or that executor's alias.
+Rewrite the logical name from `models.md` through `[aliases.<name>.<executor>]` in `launchers.toml` before those flags. Pi for `opus-5.5` is `opus-5.5@300k`. `claude` for `haiku-5.5` is `claude-haiku-5-5`. Missing key: pass the logical name. Current-session reuse matches the logical name or that executor's alias.
 
-Drop Pi for an Anthropic model unless discovery reports remaining Cursor included API usage (`api_remaining`, from `planUsage.apiPercentUsed` below 100). Auto or Composer remaining does not count. Solo `fable-5.1` uses Claude `fable`. Solo `opus-5.5` uses Claude `claude-opus-5-5` and Pi `opus-5.5@300k`. Solo `sonnet-5.5` uses Claude `claude-sonnet-5-5` and Pi `claude-sonnet-5-5@300k`; Pi has no thinking control for it, so prefer Claude. If usage cannot be read, treat Pi as catalog-compatible only.
+Drop Pi for an Anthropic model unless discovery reports remaining Cursor included API usage (`api_remaining`, from `planUsage.apiPercentUsed` below 100). Auto or Composer remaining does not count. Solo `opus-5.5` uses Claude `claude-opus-5-5` and Pi `opus-5.5@300k`. Solo `haiku-5.5` uses Claude `claude-haiku-5-5` and Pi `claude-haiku-5-5`. If usage cannot be read, treat Pi as catalog-compatible only.
 
 Use a Herdr worktree for a second writer. Do not close panes, tabs, workspaces, or sessions that Dmnkstack did not create.
 

@@ -19,26 +19,26 @@ def main() -> None:
     assert not errors, errors
     assert {target["role"] for target in targets} == ROLES
     launchers = tomllib.loads((CONFIG / "launchers.toml").read_text())
-    sol = [{"role": "general implementation", "kind": "primary", "model": "gpt-6.1-sol", "effort": "medium"}]
+    astra = [{"role": "general implementation", "kind": "primary", "model": "gpt-6.3-astra", "effort": "medium"}]
     conductor_discovery = {
         "conductor": {"active": True, "agents": [
-            {"agent": "codex", "models": ["gpt-6.1-sol"], "efforts": ["medium"]},
+            {"agent": "codex", "models": ["gpt-6.3-astra"], "efforts": ["medium"]},
             {"agent": "cursor", "models": ["grok-4.7"], "efforts": ["high"]},
         ]},
     }
     conductor_catalog = catalog_from_discovery(conductor_discovery, launchers)
-    sol_resolved, sol_missing = validate(sol, conductor_catalog, launchers, inside_conductor=True)
-    assert not sol_missing and sol_resolved[0]["executors"] == [{"agent": "codex", "manager": "conductor"}]
-    assert validate(sol, conductor_catalog, launchers)[1]
-    assert validate(sol, [], launchers)[1]
-    assert validate(sol, [{"agent": "codex", "models": ["gpt-6.1-sol"], "efforts": ["medium"]}], launchers, inside_conductor=True)[1]
+    astra_resolved, astra_missing = validate(astra, conductor_catalog, launchers, inside_conductor=True)
+    assert not astra_missing and astra_resolved[0]["executors"] == [{"agent": "codex", "manager": "conductor"}]
+    assert validate(astra, conductor_catalog, launchers)[1]
+    assert validate(astra, [], launchers)[1]
+    assert validate(astra, [{"agent": "codex", "models": ["gpt-6.3-astra"], "efforts": ["medium"]}], launchers, inside_conductor=True)[1]
     conductor_discovery["conductor"]["active"] = False
     assert not catalog_from_discovery(conductor_discovery, launchers)
     grok = [{"role": "bug-fix", "kind": "primary", "model": "grok-4.7", "effort": "high"}]
     assert validate(grok, conductor_catalog, launchers, inside_conductor=True)[1]
-    pi_sol = [{"agent": "pi", "provider": "openai-codex", "models": ["gpt-6.1-sol"], "efforts": ["medium"]}]
-    assert not validate(sol, pi_sol, launchers)[1]
-    assert validate(sol, pi_sol, launchers, inside_conductor=True)[1]
+    pi_astra = [{"agent": "pi", "provider": "openai-codex", "models": ["gpt-6.3-astra"], "efforts": ["medium"]}]
+    assert not validate(astra, pi_astra, launchers)[1]
+    assert validate(astra, pi_astra, launchers, inside_conductor=True)[1]
     catalog = [
         {
             "agent": "pi",
@@ -59,14 +59,14 @@ def main() -> None:
     remaining = {"available": True, "api_remaining": True}
     resolved, unresolved = validate(targets, catalog, launchers, exhausted)
     assert len(resolved) == len(targets) and not unresolved
-    for role in ("feature", "bug-fix"):
+    for role in ("feature", "bug-fix", "fast mechanical work"):
         routed = next(
             target
             for target in resolved
             if target["role"] == role and target["kind"] == "primary"
         )
         assert {entry["agent"] for entry in routed["executors"]} == {"claude"}
-    for role in ("general implementation", "swarm workers", "fast mechanical work"):
+    for role in ("general implementation", "swarm workers"):
         routed = next(
             target
             for target in resolved
@@ -207,15 +207,15 @@ def main() -> None:
                 ),
                 "missing fallback",
             ),
-            (source.replace("gpt-6-luna @ low", "current @ low"), "invalid target"),
+            (source.replace("haiku-5.5 @ low", "current @ low"), "invalid target"),
             (
-                source.replace("gpt-6-luna @ low", "gpt-6-luna @ turbo"),
+                source.replace("haiku-5.5 @ low", "haiku-5.5 @ turbo"),
                 "invalid target",
             ),
-            (source.replace("gpt-6-luna @ low", "gpt-6-luna"), "needs an effort"),
+            (source.replace("haiku-5.5 @ low", "haiku-5.5"), "needs an effort"),
             (
                 source.replace(
-                    "gpt-6-luna @ low", "gpt-6-luna @ low, gpt-6-luna @ high"
+                    "haiku-5.5 @ low", "haiku-5.5 @ low, haiku-5.5 @ high"
                 ),
                 "duplicate model",
             ),
@@ -225,7 +225,7 @@ def main() -> None:
             assert any(expected in error for error in parse_routes(path)[1]), expected
         path.write_text(
             source
-            + "\ncustom/local: opus-5.5 @ high\nfallback custom/local: gpt-6.1-sol @ high\n"
+            + "\ncustom/local: opus-5.5 @ high\nfallback custom/local: gpt-6.3-astra @ high\n"
         )
         assert not parse_routes(path)[1]
         catalog_path = Path(directory) / "catalog.json"

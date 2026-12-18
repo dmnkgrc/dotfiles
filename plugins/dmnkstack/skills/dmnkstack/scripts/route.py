@@ -52,35 +52,28 @@ ROUTES = {
 }
 
 MODEL_PROFILES = {
-    "opus-5.5": "Feature implementation, behavior-preserving refactors and performance work, root-cause debugging, code review, large migrations, repository exploration and explanation, and the hardest long-horizon coding and terminal tasks.",
-    "sonnet-5.5": {
-        "what": "Well-scoped work that lives in the terminal or shell: CLI tools, scripts, build and environment commands, and shell-driven agent tasks with a clear check; also polished long-form prose such as documents and explanations.",
-        "not_for": "Ordinary bounded code changes with clear acceptance criteria that a cheaper model handles, open-ended or ambiguous work, the hardest long-horizon tasks, consequential changes, or routine descriptions assembled from verified facts.",
+    "opus-5.5": "Everyday feature implementation, minimal edits inside an existing codebase, UI inside an existing design system, behavior-preserving refactors, codebase exploration and explanation, code review, root-cause debugging, and polished long-form prose.",
+    "gpt-6.3-astra": "Hardest long-horizon coding and terminal tasks, large code migrations, complex debugging and performance work, greenfield web UI, judgment on ambiguous scope and architecture tradeoffs, and recall across very large inputs.",
+    "gemini-4-neon": {
+        "what": "High-throughput bounded and general implementation, agentic automation, maintenance sweeps, parallel swarm slices, fast debugging and planning, and an independent third-vendor seat in review, design, and arena panels.",
+        "not_for": "Unverified factual or historical claims without checking the code, final UI polish inside an existing design system where Opus 5.5 or GPT-6.3 Astra leads, or replacing Astra on large code migrations.",
     },
-    "gpt-6-astra": "Frontend and web UI implementation, computer use, scientific or terminal-heavy work, judgment on ambiguous scope and architecture tradeoffs, and recall across very large inputs.",
-    "gpt-6.1-sol": "Cost-efficient implementation with clear acceptance criteria, high-volume agent loops, parallel swarm slices, and routine tooling work.",
-    "gpt-6-luna": "Deterministic mechanical work with a known check: proven renames, formatting, generated updates, obvious one-line changes, version bumps, and routine pull request descriptions assembled from verified facts.",
-    "grok-4.7": "Low-cost bounded coding tasks when the frontier models are unavailable.",
-    "gemini-4-neon": "An added third-vendor seat in review, design, and arena panels and cross-judging.",
+    "haiku-5.5": {
+        "what": "Deterministic mechanical work with a known check (proven renames, formatting, generated updates, obvious small fixes), fast codebase search and lookup, and routine pull request descriptions or summaries assembled from verified facts.",
+        "not_for": "Multi-step coding, ambiguous or open-ended design, consequential changes, or long-horizon tasks where frontier models lead.",
+    },
 }
 
-# Panel pools list these models, but they never lead: the router picks the first seat from the rest.
-PANEL_SEATS_ONLY = {"gemini-4-neon"}
-
 MODEL_EXECUTORS = {
-    "gemini-4-neon": ("pi",),
-    "grok-4.7": ("pi",),
-    "gpt-6.1-sol": ("pi",),
-    "gpt-6-astra": ("pi",),
     "opus-5.5": ("claude", "pi"),
-    "sonnet-5.5": ("claude", "pi"),
-    "gpt-6-luna": ("pi",),
+    "haiku-5.5": ("claude", "pi"),
+    "gpt-6.3-astra": ("pi",),
+    "gemini-4-neon": ("pi",),
 }
 
 MODEL_ALIASES = {
-    "grok-4.7": {"grok-4.7", "grok-4.7@256k"},
     "opus-5.5": {"opus-5.5", "claude-opus-5-5", "opus-5.5@300k"},
-    "sonnet-5.5": {"sonnet-5.5", "claude-sonnet-5-5", "claude-sonnet-5-5@300k"},
+    "haiku-5.5": {"haiku-5.5", "claude-haiku-5-5"},
 }
 
 
@@ -368,9 +361,9 @@ def normalize_models(
         provider_sources = []
         if model.startswith("gpt-") and usable:
             provider_sources.append(unknown_usage("codex", "not-queried"))
-        if model == "grok-4.7" and "pi" in usable:
-            provider_sources.append(select_usage_window(sources["cursor"], "auto"))
-        if model in {"opus-5.5", "sonnet-5.5"}:
+        if model == "gemini-4-neon" and usable:
+            provider_sources.append(unknown_usage("google", "not-queried"))
+        if model in {"opus-5.5", "haiku-5.5"}:
             if "claude" in usable:
                 provider_sources.append(sources["claude"])
             if "pi" in usable:
@@ -655,10 +648,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     eligible = [target["model"] for target in eligible_targets]
     if not eligible:
         raise RoutingError("No configured model is available after deterministic availability and quota checks")
-    leads = [name for name in eligible if name not in PANEL_SEATS_ONLY] or eligible
     questions: dict[str, Any] = {}
-    if len(leads) > 1:
-        questions["model"] = {"type": "choice", "instructions": "Which model is the best fit for `task`, given its `route`, `role`, and `difficulty`? Choose only by the capability profiles.", "criteria": {name: MODEL_PROFILES[name] for name in leads}}
+    if len(eligible) > 1:
+        questions["model"] = {"type": "choice", "instructions": "Which model is the best fit for `task`, given its `route`, `role`, and `difficulty`? Choose only by the capability profiles.", "criteria": {name: MODEL_PROFILES[name] for name in eligible}}
     reranked = False
     probabilities = selected_skill["probabilities"]
     ranked = sorted((name for name in probabilities if name != "none"), key=lambda name: probabilities[name], reverse=True)
@@ -672,12 +664,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         questions["skill"] = {"type": "choice", "instructions": "Rerank these close skill candidates using their detailed instructions. Choose none if all are near-matches.", "criteria": detailed}
         reranked = True
     payloads = [first]
-    model = {"choice": leads[0], "confidence": 1.0, "probabilities": {leads[0]: 1.0}}
+    model = {"choice": eligible[0], "confidence": 1.0, "probabilities": {eligible[0]: 1.0}}
     if questions:
         second = typesafe_call(key, {"task": args.task, "route": route["choice"], "role": role, "difficulty": level}, questions)
         payloads.append(second)
         if "model" in questions:
-            model = choice(second, "model", set(leads))
+            model = choice(second, "model", set(eligible))
         if reranked:
             selected_skill = choice(second, "skill", set(questions["skill"]["criteria"]))
     target = next(target for target in eligible_targets if target["model"] == model["choice"])
