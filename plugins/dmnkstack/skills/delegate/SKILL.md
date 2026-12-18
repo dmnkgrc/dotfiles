@@ -67,7 +67,7 @@ conductor --json session create \
   --message-file <prompt-file>
 ```
 
-When `CONDUCTOR_WORKSPACE_ID` is set, Sol, Luna, and Astra launch through Conductor's `codex` agent, using a model listed for that agent. Sol is `gpt-6.1-sol`. Outside Conductor, OpenAI models use Pi only. Grok always uses Pi (`grok-4.7@256k`), never `--agent cursor`. A missing Conductor model requires a role fallback or stop, not substitution of Pi. Do not start the Codex CLI or Cursor CLI.
+When `CONDUCTOR_WORKSPACE_ID` is set, OpenAI models (`gpt-6.3-astra`) launch through Conductor's `codex` agent, using a model listed for that agent. Outside Conductor, OpenAI models use Pi only. A missing Conductor model requires a role fallback or stop, not substitution of Pi. Do not start the Codex CLI or Cursor CLI.
 
 If local auth is absent, ask the user to run `conductor auth login`. If session creation reports that no credential is available, stop and report the missing prerequisite. Do not retry, expose a credential, store it in Dmnkstack config, or fall back to Herdr while inside Conductor.
 

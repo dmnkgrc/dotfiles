@@ -149,7 +149,7 @@ def check_optional_typesafe() -> None:
 def check_single_candidate_skips_model_call() -> None:
     answer = {"choice": "bug-fix", "confidence": 0.95, "probabilities": {"bug-fix": 0.95}}
     payload = {"answers": {"route": answer, "skill": {**answer, "choice": "none", "probabilities": {"none": 0.95}}}, "usage": {"input_tokens": 1, "output_tokens": 1}}
-    single = {"primary": [{"model": "gpt-6.1-sol", "effort": "high"}], "fallback": []}
+    single = {"primary": [{"model": "gpt-6.3-astra", "effort": "high"}], "fallback": []}
     state = {"available": True, "usage_known": False, "remaining_percent": None}
     output = io.StringIO()
     with (
@@ -158,7 +158,7 @@ def check_single_candidate_skips_model_call() -> None:
         patch("route.claude_usage", return_value={}),
         patch("route.cursor_usage", return_value={}),
         patch("route.pi_models", return_value=set()),
-        patch("route.normalize_models", return_value={"gpt-6.1-sol": state}),
+        patch("route.normalize_models", return_value={"gpt-6.3-astra": state}),
         patch("route.configured_pools", return_value=single),
         patch("route.typesafe_call", return_value=payload) as api,
         patch("sys.argv", ["route.py", "Checkout times out intermittently"]),
@@ -167,15 +167,15 @@ def check_single_candidate_skips_model_call() -> None:
         assert route.main() == 0
     result = json.loads(output.getvalue())
     assert api.call_count == 1 and result["typesafe"]["calls"] == 1
-    assert result["model"]["choice"] == "gpt-6.1-sol"
+    assert result["model"]["choice"] == "gpt-6.3-astra"
 
 
-def check_sonnet_and_sol_share_model_call() -> None:
+def check_neon_and_astra_share_model_call() -> None:
     answer = {"choice": "feature", "confidence": 0.95, "probabilities": {"feature": 0.95}}
     first = {"answers": {"route": answer, "skill": {**answer, "choice": "none", "probabilities": {"none": 0.95}}}, "usage": {"input_tokens": 1, "output_tokens": 1}}
-    picked = {"choice": "sonnet-5.5", "confidence": 0.8, "probabilities": {"sonnet-5.5": 0.8, "gpt-6.1-sol": 0.2}}
+    picked = {"choice": "gemini-4-neon", "confidence": 0.8, "probabilities": {"gemini-4-neon": 0.8, "gpt-6.3-astra": 0.2}}
     second = {"answers": {"model": picked}, "usage": {"input_tokens": 1, "output_tokens": 1}}
-    pool = {"primary": [{"model": "gpt-6.1-sol", "effort": "medium"}, {"model": "sonnet-5.5", "effort": "medium"}], "fallback": []}
+    pool = {"primary": [{"model": "gemini-4-neon", "effort": "high"}, {"model": "gpt-6.3-astra", "effort": "medium"}], "fallback": []}
     state = {"available": True, "usage_known": False, "remaining_percent": None}
     output = io.StringIO()
     with (
@@ -184,46 +184,46 @@ def check_sonnet_and_sol_share_model_call() -> None:
         patch("route.claude_usage", return_value={}),
         patch("route.cursor_usage", return_value={}),
         patch("route.pi_models", return_value=set()),
-        patch("route.normalize_models", return_value={"gpt-6.1-sol": state, "sonnet-5.5": state}),
+        patch("route.normalize_models", return_value={"gemini-4-neon": state, "gpt-6.3-astra": state}),
         patch("route.configured_pools", return_value=pool),
         patch("route.typesafe_call", side_effect=[first, second]) as api,
-        patch("sys.argv", ["route.py", "Add a --dry-run flag to the deploy CLI"]),
+        patch("sys.argv", ["route.py", "Upgrade minor npm dependencies across packages"]),
         redirect_stdout(output),
     ):
         assert route.main() == 0
     criteria = api.call_args.args[2]["model"]["criteria"]
-    assert set(criteria) == {"gpt-6.1-sol", "sonnet-5.5"}
-    assert set(criteria["sonnet-5.5"]) == {"what", "not_for"}
+    assert set(criteria) == {"gemini-4-neon", "gpt-6.3-astra"}
+    assert set(criteria["gemini-4-neon"]) == {"what", "not_for"}
     result = json.loads(output.getvalue())
-    assert result["model"] == {**picked, "effort": "medium"}
+    assert result["model"] == {**picked, "effort": "high"}
 
 
-def check_panel_seat_never_leads() -> None:
-    answer = {"choice": "review", "confidence": 0.95, "probabilities": {"review": 0.95}}
-    payload = {"answers": {"route": answer, "skill": {**answer, "choice": "none", "probabilities": {"none": 0.95}}}, "usage": {"input_tokens": 1, "output_tokens": 1}}
+def check_haiku_and_opus_share_prose_model_call() -> None:
+    answer = {"choice": "delivery", "confidence": 0.95, "probabilities": {"delivery": 0.95}}
+    first = {"answers": {"route": answer, "skill": {**answer, "choice": "none", "probabilities": {"none": 0.95}}}, "usage": {"input_tokens": 1, "output_tokens": 1}}
+    picked = {"choice": "haiku-5.5", "confidence": 0.85, "probabilities": {"haiku-5.5": 0.85, "opus-5.5": 0.15}}
+    second = {"answers": {"model": picked}, "usage": {"input_tokens": 1, "output_tokens": 1}}
+    pool = {"primary": [{"model": "haiku-5.5", "effort": "low"}, {"model": "opus-5.5", "effort": "medium"}], "fallback": []}
     state = {"available": True, "usage_known": False, "remaining_percent": None}
-    for pool, lead in (
-        ([{"model": "gemini-4-neon", "effort": "high"}, {"model": "opus-5.5", "effort": "high"}], "opus-5.5"),
-        ([{"model": "gemini-4-neon", "effort": "high"}], "gemini-4-neon"),
+    output = io.StringIO()
+    with (
+        patch("route.typesafe_key", return_value="configured-key"),
+        patch("route.installed_skills", return_value={"debug": {"description": "Debug", "body": ""}}),
+        patch("route.claude_usage", return_value={}),
+        patch("route.cursor_usage", return_value={}),
+        patch("route.pi_models", return_value=set()),
+        patch("route.normalize_models", return_value={"haiku-5.5": state, "opus-5.5": state}),
+        patch("route.configured_pools", return_value=pool),
+        patch("route.typesafe_call", side_effect=[first, second]) as api,
+        patch("sys.argv", ["route.py", "Write the pull request description from the verified diff"]),
+        redirect_stdout(output),
     ):
-        output = io.StringIO()
-        with (
-            patch("route.typesafe_key", return_value="configured-key"),
-            patch("route.installed_skills", return_value={"debug": {"description": "Debug", "body": ""}}),
-            patch("route.claude_usage", return_value={}),
-            patch("route.cursor_usage", return_value={}),
-            patch("route.pi_models", return_value=set()),
-            patch("route.normalize_models", return_value={"gemini-4-neon": state, "opus-5.5": state}),
-            patch("route.configured_pools", return_value={"primary": pool, "fallback": []}),
-            patch("route.typesafe_call", return_value=payload) as api,
-            patch("sys.argv", ["route.py", "Review this diff with independent models"]),
-            redirect_stdout(output),
-        ):
-            assert route.main() == 0
-        result = json.loads(output.getvalue())
-        assert api.call_count == 1
-        assert result["model"]["choice"] == lead
-        assert "gemini-4-neon" in result["quota"]["eligible"]
+        assert route.main() == 0
+    criteria = api.call_args.args[2]["model"]["criteria"]
+    assert set(criteria) == {"haiku-5.5", "opus-5.5"}
+    assert set(criteria["haiku-5.5"]) == {"what", "not_for"}
+    result = json.loads(output.getvalue())
+    assert result["model"] == {**picked, "effort": "low"}
 
 
 def main() -> None:
@@ -232,8 +232,8 @@ def main() -> None:
     check_typesafe_key()
     check_optional_typesafe()
     check_single_candidate_skips_model_call()
-    check_sonnet_and_sol_share_model_call()
-    check_panel_seat_never_leads()
+    check_neon_and_astra_share_model_call()
+    check_haiku_and_opus_share_prose_model_call()
     claude = route.parse_claude_usage(
         {
             "local_command": "usage",
@@ -327,25 +327,23 @@ def main() -> None:
     config = Path(__file__).resolve().parents[5] / ".config/dmnkstack/models.md"
     general = route.configured_pools(config, "general implementation")
     assert general["primary"] == [
-        {"model": "gpt-6.1-sol", "effort": "medium"},
-        {"model": "sonnet-5.5", "effort": "medium"},
+        {"model": "gemini-4-neon", "effort": "high"},
+        {"model": "gpt-6.3-astra", "effort": "medium"},
     ]
     assert general["fallback"] == [
         {"model": "opus-5.5", "effort": "medium"},
-        {"model": "grok-4.7", "effort": "high"},
-        {"model": "gpt-6-luna", "effort": "high"},
+        {"model": "haiku-5.5", "effort": "medium"},
     ]
     prose = route.configured_pools(config, "prose")
     assert prose["primary"] == [
-        {"model": "gpt-6-luna", "effort": "low"},
-        {"model": "sonnet-5.5", "effort": "medium"},
+        {"model": "haiku-5.5", "effort": "low"},
+        {"model": "opus-5.5", "effort": "medium"},
     ]
     mechanical = route.configured_pools(config, "fast mechanical work")
-    assert mechanical["primary"] == [{"model": "gpt-6-luna", "effort": "low"}]
+    assert mechanical["primary"] == [{"model": "haiku-5.5", "effort": "low"}]
     assert mechanical["fallback"] == [
-        {"model": "gpt-6.1-sol", "effort": "low"},
-        {"model": "grok-4.7", "effort": "low"},
-        {"model": "opus-5.5", "effort": "low"},
+        {"model": "gemini-4-neon", "effort": "low"},
+        {"model": "gpt-6.3-astra", "effort": "low"},
     ]
     assert route.model_role("UI", "bounded") == "UI"
     assert route.model_role("bug-fix", "bounded") == "bug-fix"
@@ -360,15 +358,15 @@ def main() -> None:
     ):
         models = route.normalize_models(
             sources,
-            {"opus-5.5@300k", "claude-sonnet-5-5@300k", "grok-4.7@256k", "gpt-6.1-sol", "gpt-6-luna"},
+            {"opus-5.5@300k", "claude-haiku-5-5", "gpt-6.3-astra", "gemini-4-neon"},
             conductor={},
         )
-    assert models["gpt-6.1-sol"]["executors"] == ["pi"]
-    assert models["gpt-6-luna"]["executors"] == ["pi"]
-    assert models["grok-4.7"]["executors"] == ["pi"]
-    assert models["gpt-6.1-sol"]["available"]
-    assert models["sonnet-5.5"]["executors"] == ["claude", "pi"]
-    assert models["sonnet-5.5"]["sources"] == models["opus-5.5"]["sources"]
+    assert models["gpt-6.3-astra"]["executors"] == ["pi"]
+    assert models["gpt-6.3-astra"]["available"]
+    assert models["gemini-4-neon"]["executors"] == ["pi"]
+    assert models["gemini-4-neon"]["available"]
+    assert models["haiku-5.5"]["executors"] == ["claude", "pi"]
+    assert models["haiku-5.5"]["sources"] == models["opus-5.5"]["sources"]
 
     # Inside Conductor an executor is launchable from its agent catalog even without a local binary.
     with patch("route.shutil.which", return_value=None), patch.dict(route.os.environ, {"AMP_THREAD_ID": ""}):
@@ -381,26 +379,26 @@ def main() -> None:
         patch.dict(route.os.environ, {"CONDUCTOR_WORKSPACE_ID": "test-workspace"}),
         patch("route.subprocess.run", return_value=subprocess.CompletedProcess(
             [], 0, json.dumps({"agents": [
-                {"agent": "codex", "models": ["gpt-6.1-sol"]},
+                {"agent": "codex", "models": ["gpt-6.3-astra"]},
                 {"agent": "cursor", "models": ["grok-4.7"]},
             ]}), "")),
     ):
         with patch("route.shutil.which", return_value="/conductor"):
             conductor_catalog = route.conductor_agents()
-        in_conductor = route.normalize_models(sources, {"gpt-6-luna"}, conductor=conductor_catalog)
-        assert in_conductor["gpt-6.1-sol"]["available"]
-        assert in_conductor["gpt-6.1-sol"]["executors"] == ["codex"]
-        assert not in_conductor["gpt-6-luna"]["available"]
-        assert in_conductor["grok-4.7"]["executors"] == []
-        grok_with_pi = route.normalize_models(sources, {"grok-4.7@256k"}, conductor=conductor_catalog)
-        assert grok_with_pi["grok-4.7"]["executors"] == ["pi"]
+        in_conductor = route.normalize_models(sources, set(), conductor=conductor_catalog)
+        assert in_conductor["gpt-6.3-astra"]["available"]
+        assert in_conductor["gpt-6.3-astra"]["executors"] == ["codex"]
+        assert not in_conductor["gemini-4-neon"]["available"]
+        neon_with_pi = route.normalize_models(sources, {"gemini-4-neon"}, conductor=conductor_catalog)
+        assert neon_with_pi["gemini-4-neon"]["available"]
+        assert neon_with_pi["gemini-4-neon"]["executors"] == ["pi"]
     with (
         patch("route.shutil.which", return_value=None),
         patch.dict(route.os.environ, {"CONDUCTOR_WORKSPACE_ID": "", "AMP_THREAD_ID": ""}),
     ):
         outside_conductor = route.normalize_models(sources, set(), conductor=conductor_catalog)
-        assert not outside_conductor["gpt-6.1-sol"]["available"]
-        assert outside_conductor["gpt-6.1-sol"]["executors"] == []
+        assert not outside_conductor["gpt-6.3-astra"]["available"]
+        assert outside_conductor["gpt-6.3-astra"]["executors"] == []
     # Inside Amp, threads and subagents launch every model without a local executor.
     with (
         patch("route.shutil.which", return_value=None),
@@ -408,9 +406,6 @@ def main() -> None:
     ):
         in_amp = route.normalize_models(sources, set(), conductor={})
     assert all(entry["available"] and entry["executors"] == ["amp"] for entry in in_amp.values())
-    assert models["grok-4.7"]["available"]
-    assert models["grok-4.7"]["usage_known"] is True
-    assert models["grok-4.7"]["remaining_percent"] == 50.5
     cursor_sources = models["opus-5.5"]["sources"]
     assert any(source.get("window") == "api" and not source["available"] for source in cursor_sources)
 
@@ -421,9 +416,9 @@ def main() -> None:
         (agent / "settings.json").write_text(
             json.dumps(
                 {
-                    "defaultProvider": "cursor",
-                    "defaultModel": "grok-4.7@256k",
-                    "enabledModels": ["openai-codex/gpt-6.1-sol", "cursor/opus-5.5@300k"],
+                    "defaultProvider": "openai-codex",
+                    "defaultModel": "gpt-6.3-astra",
+                    "enabledModels": ["google/gemini-4-neon", "cursor/opus-5.5@300k"],
                 }
             )
         )
@@ -436,7 +431,7 @@ def main() -> None:
             patch("route.Path.home", return_value=home),
             patch("route.subprocess.run", refuse_pi),
         ):
-            assert route.pi_models() == {"grok-4.7@256k", "gpt-6.1-sol", "opus-5.5@300k"}
+            assert route.pi_models() == {"gpt-6.3-astra", "gemini-4-neon", "opus-5.5@300k"}
     print("TypeSafe routing parser and policy checks passed")
 
 
